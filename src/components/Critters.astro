@@ -1,0 +1,57 @@
+---
+const critters = [
+  { className: "bg-[var(--color-critter-green)]" },
+  { className: "bg-[var(--color-critter-blue)]" },
+  { className: "bg-[var(--color-critter-pink)]" },
+  { className: "bg-[var(--color-critter-orange)]" },
+];
+---
+
+<div class="mx-auto max-w-[1440px] px-6 lg:px-12">
+  <div
+    class="flex items-center justify-center gap-0 px-0 pt-20 pb-24"
+    aria-label="Guiño al lenguaje visual de Figma"
+    role="img"
+  >
+    {critters.map((c) => (
+      <span
+        class:list={["critter inline-block h-[14px] w-[14px] rounded-[2px]", c.className]}
+        aria-hidden="true"
+      ></span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .critter {
+    /* Invisible padding makes the hover zones touch each other (no dead gaps
+       between squares), while background-clip keeps the visible color at 14px.
+       padding-x 4px on each side restores the original 8px gap between colors. */
+    box-sizing: content-box;
+    padding: 8px 4px;
+    background-clip: content-box;
+    transition: transform 240ms var(--ease-out);
+    will-change: transform;
+  }
+
+  /* The square under the cursor rises the most */
+  .critter:hover {
+    transform: translateY(-8px);
+  }
+
+  /* Immediate neighbours follow a little (macOS dock feel) */
+  .critter:hover + .critter,
+  .critter:has(+ .critter:hover) {
+    transform: translateY(-4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .critter,
+    .critter:hover,
+    .critter:hover + .critter,
+    .critter:has(+ .critter:hover) {
+      transform: none;
+      transition: none;
+    }
+  }
+</style>

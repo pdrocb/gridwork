@@ -1,0 +1,11 @@
+---
+import { siteConfig } from "~/config/site";
+
+const { owner } = siteConfig;
+const year = new Date().getFullYear();
+---
+
+<footer class="px-6 pb-14 pt-8 text-center font-mono text-[11px] tracking-[0.06em] text-[var(--color-ink-3)] lg:px-12">
+  <p class="my-1">Estd in {owner.established} · Last updated May {year}</p>
+  <p class="my-1 text-[var(--color-ink-4)]">© {year} {owner.fullName}</p>
+</footer>

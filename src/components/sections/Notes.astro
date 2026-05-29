@@ -1,0 +1,85 @@
+---
+import { getCollection } from "astro:content";
+import NoteRow from "~/components/cards/NoteRow.astro";
+import { siteConfig } from "~/config/site";
+
+const notesConfig = siteConfig.notes;
+
+const all = await getCollection("notes", ({ data }) => data.status === "live");
+const sorted = all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const notes = sorted.slice(0, 7);
+
+const tagOrder = notesConfig.tags;
+
+const counts = Object.fromEntries(tagOrder.map((t) => [t.key, 0]));
+for (const n of all) {
+  if (counts[n.data.tag] !== undefined) counts[n.data.tag]++;
+}
+
+const oldest = all.reduce(
+  (acc, n) => (n.data.date.getTime() < acc.getTime() ? n.data.date : acc),
+  new Date(),
+);
+const since = oldest.getFullYear();
+---
+
+<section
+  id="notes"
+  aria-labelledby="notes-heading"
+  class="mx-auto max-w-[1440px] px-6 lg:px-12"
+>
+  <div class="hairline grid grid-cols-1 gap-6 py-16 lg:grid-cols-[340px_1fr] lg:gap-16 lg:py-24">
+    {/* Left col — headline + archive */}
+    <div class="flex flex-col">
+      <h2
+        id="notes-heading"
+        class="m-0 font-sans font-medium text-headline text-[var(--color-ink)]"
+      >
+        {notesConfig.headline}
+      </h2>
+
+      <div class="mt-16 flex max-w-[280px] flex-col" aria-label="Archivo de notas">
+        <div class="flex items-baseline justify-between border-b border-[var(--color-rule)] pb-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--color-ink-3)]">
+          <span>{notesConfig.archive.label}</span>
+          <span class="font-medium tracking-[0.04em] text-[var(--color-ink)]">
+            <b class="mr-0.5 text-[13px] font-medium">{all.length}</b> {notesConfig.archive.noun}
+          </span>
+        </div>
+        {tagOrder.map((t) => (
+          <div class="grid grid-cols-[1fr_auto] items-baseline border-b border-dotted border-[var(--color-rule)] py-[7px] font-mono text-[11px] tracking-[0.04em] text-[var(--color-ink-2)] last:border-b-0">
+            <span>{t.label}</span>
+            <span class="tabular text-[var(--color-ink-3)]">{counts[t.key]}</span>
+          </div>
+        ))}
+        <p class="mt-2.5 font-mono text-[9px] uppercase tracking-[0.1em] text-[var(--color-ink-4)]">
+          {notesConfig.archive.sinceLabel} {since}
+        </p>
+      </div>
+    </div>
+
+    {/* Right col — top description + notes list + pill */}
+    <div class="flex flex-col">
+      <div class="flex min-h-[calc(30px*1.15)] items-end justify-end">
+        <p class="m-0 max-w-[460px] text-right font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--color-ink-3)] leading-[1.6]">
+          {notesConfig.description}
+        </p>
+      </div>
+
+      <div class="mt-12">
+        {notes.map((note) => (
+          <NoteRow
+            title={note.data.title}
+            tag={note.data.tag}
+            subtype={note.data.subtype}
+            date={note.data.date}
+            href={`/notas/${note.id.replace(/\.mdx?$/, "")}`}
+          />
+        ))}
+      </div>
+
+      <a class="pill-btn mt-6 self-start" href="/notas">
+        {notesConfig.viewAllLabel}
+      </a>
+    </div>
+  </div>
+</section>

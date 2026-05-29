@@ -1,0 +1,19 @@
+---
+import TagPill from "~/components/ui/TagPill.astro";
+
+interface Props {
+  title: string;
+  tag: "leadership" | "ai" | "metrics" | "case" | "craft" | "career";
+  subtype?: string;
+  date: Date;
+  href?: string;
+}
+
+const { title, tag, subtype, href = "#" } = Astro.props;
+---
+
+<a href={href} class="note-row">
+  <span class="note-title">{title}</span>
+  <TagPill tag={tag} subtype={subtype} />
+  <span class="note-arrow" aria-hidden="true">→</span>
+</a>

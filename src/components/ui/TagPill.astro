@@ -1,0 +1,26 @@
+---
+type Tag = "leadership" | "ai" | "metrics" | "case" | "craft" | "career";
+
+interface Props {
+  tag: Tag;
+  subtype?: string;
+  class?: string;
+}
+
+const { tag, subtype, class: className = "" } = Astro.props;
+
+const labels: Record<Tag, string> = {
+  leadership: "Leadership",
+  ai: "AI",
+  metrics: "Metrics",
+  case: "Case",
+  craft: "Craft",
+  career: "Career",
+};
+---
+
+<span class:list={["tag", `tag--${tag}`, className]}>
+  {labels[tag]}{subtype && (
+    <> · {subtype}</>
+  )}
+</span>

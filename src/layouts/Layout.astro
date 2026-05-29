@@ -1,0 +1,91 @@
+---
+import "~/styles/globals.css";
+import TopNav from "~/components/TopNav.astro";
+import Critters from "~/components/Critters.astro";
+import Footer from "~/components/Footer.astro";
+import { siteConfig } from "~/config/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  active?: "work" | "contact";
+}
+
+const {
+  title = siteConfig.site.title,
+  description = siteConfig.site.description,
+  ogImage = siteConfig.site.ogImage,
+  active = "work",
+} = Astro.props;
+
+const { brand, theme, site } = siteConfig;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={Astro.url.href} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:site_name" content={site.name} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    {/* Accent color override from site config — :root:root wins over @theme regardless of source order */}
+    <style is:global set:html={`:root:root{--color-handson:${theme.accent};--color-accent-ink:${theme.accentInk};}`}></style>
+    <noscript><style>[data-section] { opacity: 1 !important; transform: none !important; }</style></noscript>
+  </head>
+  <body>
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-[var(--color-ink)] focus:px-4 focus:py-2 focus:font-mono focus:text-[11px] focus:uppercase focus:tracking-[0.08em] focus:text-[var(--color-paper)]"
+    >
+      Skip to content
+    </a>
+
+    {/* Sticky page-corner stamps */}
+    <span class="page-corner page-corner--left" aria-hidden="true">{brand.pageCorner.left}</span>
+    <span class="page-corner page-corner--right" aria-hidden="true">{brand.pageCorner.right}</span>
+
+    <TopNav active={active} />
+
+    <main id="contenido" class="pt-14">
+      <slot />
+    </main>
+
+    <Critters />
+
+    <Footer />
+
+    <script>
+      const sections = document.querySelectorAll('[data-section]');
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.setAttribute('data-section', 'visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: '0px 0px -128px 0px', threshold: 0.1 }
+      );
+      sections.forEach((el) => observer.observe(el));
+    </script>
+  </body>
+</html>

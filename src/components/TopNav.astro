@@ -1,0 +1,95 @@
+---
+import Wordmark from "~/components/ui/Wordmark.astro";
+import { siteConfig } from "~/config/site";
+
+interface Props {
+  active?: "work" | "contact";
+}
+
+const { active = "work" } = Astro.props;
+
+// Labels come from config; the target section (href) is fixed in code.
+const hrefByKey: Record<NonNullable<Props["active"]>, string> = {
+  work: "#work",
+  contact: "#contact",
+};
+const items = siteConfig.nav.map((item) => ({ ...item, href: hrefByKey[item.key] }));
+---
+
+<header class="fixed top-0 inset-x-0 z-50 bg-[var(--color-paper)]">
+  <div class="mx-auto max-w-[1440px] px-6 lg:px-12">
+    <nav class="pb-2 pt-5" aria-label="Primary">
+      <div class="flex flex-wrap items-center justify-between gap-6">
+        <a href="/" class="brand inline-flex items-center" aria-label={`${siteConfig.site.name} — Home`}>
+          <Wordmark size={22} />
+        </a>
+
+        <div class="hidden md:flex md:items-center md:gap-7">
+          {items.map((item) => (
+            <a
+              href={item.href}
+              class:list={[
+                "font-mono text-[12px] uppercase tracking-[0.06em] transition-colors duration-150",
+                item.key === active
+                  ? "text-[var(--color-ink)]"
+                  : "text-[var(--color-ink-3)] hover:text-[var(--color-ink)]",
+              ]}
+              aria-current={item.key === active ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          class="md:hidden inline-flex h-9 w-9 items-center justify-center text-[var(--color-ink)]"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          data-mobile-toggle
+        >
+          <span class="sr-only">Menu</span>
+          <span class="ham-icon" aria-hidden="true">
+            <span class="ham-bar ham-bar--top"></span>
+            <span class="ham-bar ham-bar--bottom"></span>
+          </span>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" data-mobile-panel>
+      <div>
+        <ul class="flex flex-col py-3 border-t border-[var(--color-rule)]">
+          {items.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={[
+                  "block py-3 font-mono text-[12px] uppercase tracking-[0.06em]",
+                  item.key === active ? "text-[var(--color-ink)]" : "text-[var(--color-ink-2)]",
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>("[data-mobile-toggle]");
+  const panel = document.querySelector<HTMLElement>("[data-mobile-panel]");
+  if (btn && panel) {
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      const newOpen = !open;
+      btn.setAttribute("aria-expanded", String(newOpen));
+      panel.setAttribute("data-open", String(newOpen));
+      btn.setAttribute("aria-label", newOpen ? "Close menu" : "Open menu");
+    });
+  }
+</script>

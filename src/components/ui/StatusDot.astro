@@ -1,0 +1,27 @@
+---
+interface Props {
+  status: "live" | "beta" | "archived" | "draft";
+  size?: number;
+  class?: string;
+}
+
+const { status, size = 8, class: className = "" } = Astro.props;
+
+const labels: Record<Props["status"], string> = {
+  live: "En producción",
+  beta: "Acceso privado / Beta",
+  archived: "Discontinuado",
+  draft: "Borrador",
+};
+---
+
+<span
+  class:list={[
+    "inline-block shrink-0 rounded-full align-middle",
+    `dot-${status}`,
+    className,
+  ]}
+  style={`width: ${size}px; height: ${size}px;`}
+  role="img"
+  aria-label={labels[status]}
+></span>
